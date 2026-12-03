@@ -9,6 +9,7 @@ def test_trigger_build_system_test():
         "https://ci.cfengine.com/job/pr-pipeline/buildWithParameters/api/json",
         data={
             "BASE_BRANCH": "master",
+            "BUILD_IN_CONTAINER": True,
             "CORE_REV": "5010",
             "NOVA_REV": "1918",
             "SYSTEM_TESTING_REV": "445",
@@ -40,6 +41,7 @@ def test_trigger_build_basic():
             "CORE_REV": "42",
             "NOVA_REV": "43",
             "BASE_BRANCH": "3.15.x",
+            "BUILD_IN_CONTAINER": False,
             "BUILD_DESC": "Test PR Title @test-trusted-author (core#42 nova#43 3.15.x)",
         },
         headers={"Jenkins-Crumb": "test-jenkins-crumb"},
@@ -67,6 +69,7 @@ def test_exotics_build():
             "CORE_REV": "42",
             "NOVA_REV": "43",
             "BASE_BRANCH": "master",
+            "BUILD_IN_CONTAINER": True,
             "RUN_ON_EXOTICS": True,
             "BUILD_DESC": "Test PR Title @test-trusted-author (core#42 nova#43 master) - WITH EXOTICS",
         },
@@ -94,6 +97,7 @@ def test_notest_build():
             "CORE_REV": "42",
             "NOVA_REV": "43",
             "BASE_BRANCH": "master",
+            "BUILD_IN_CONTAINER": True,
             "NO_TESTS": True,
             "BUILD_DESC": "Test PR Title @test-trusted-author (core#42 nova#43 master) [NO TESTS]",
         },
@@ -121,6 +125,7 @@ def test_selenium_build():
             "CORE_REV": "42",
             "NOVA_REV": "43",
             "BASE_BRANCH": "master",
+            "BUILD_IN_CONTAINER": True,
             "CONFIGURATIONS_FILTER": 'label == "PACKAGES_HUB_x86_64_linux_redhat_9"',
             "NO_TESTS": True,
             "NO_ACCEPTANCE_TESTS": True,
@@ -184,6 +189,7 @@ def test_all_options_build():
             "LIBNTECH_REV": "49",
             "DOCS_GEN_REV": "50",
             "BASE_BRANCH": "3.18.x",
+            "BUILD_IN_CONTAINER": False,
             "NO_TESTS": True,
             "BUILD_DESC": "Test PR Title @test-trusted-author (documentation#47 core#42 nova#43 enterprise#44 masterfiles#45 buildscripts#46 mission-portal#48 libntech#49 documentation-generator#50 3.18) - WITH EXOTICS [NO TESTS]",
         },
@@ -238,6 +244,7 @@ def test_slow_docs_build():
             "CORE_REV": "43",
             "DOCS_REV": "42",
             "BASE_BRANCH": "master",
+            "BUILD_IN_CONTAINER": True,
             "BUILD_DESC": "Test PR Title @test-trusted-author (core#43 documentation#42 master)",
             "DOCS_BRANCH": "pr",
             "CONFIGURATIONS_FILTER": "",
@@ -261,6 +268,7 @@ def test_slow_docs_build_series_branch():
             "CORE_REV": "43",
             "DOCS_REV": "42",
             "BASE_BRANCH": "3.27.x",
+            "BUILD_IN_CONTAINER": False,
             "BUILD_DESC": "Test PR Title @test-trusted-author (core#43 documentation#42 3.27.x)",
             "DOCS_BRANCH": "pr",
             "CONFIGURATIONS_FILTER": "",
@@ -272,8 +280,20 @@ def test_slow_docs_build_series_branch():
 
 from unittest.mock import MagicMock, patch, ANY
 from tom.bot import Bot
-from tom.jenkins import Jenkins
+from tom.jenkins import Jenkins, builds_in_container
 from tom.github import Comment
+
+
+def test_builds_in_container():
+    assert builds_in_container("master")
+    assert builds_in_container("3.30.x")
+    assert builds_in_container("3.31.x")
+    assert builds_in_container("4.0.x")
+    assert not builds_in_container("3.27.x")
+    assert not builds_in_container("3.24.x")
+    assert not builds_in_container("3.3.x")
+    assert not builds_in_container("feature-branch")
+
 
 bot_username = "cf-bottom"
 jenkins_base_url = "https://ci.cfengine.com/"
