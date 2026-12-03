@@ -5,6 +5,19 @@ import tom.network as network
 from tom.utils import pretty
 import os
 from typing import Dict
+import re
+
+
+def builds_in_container(base_branch):
+    """Whether the build-in-container job builds the packages of a branch.
+
+    It builds 3.30 and later only. TODO: remove once 3.27.x is EOL, along with
+    the BUILD_IN_CONTAINER parameter of pr-pipeline.
+    """
+    if base_branch == "master":
+        return True
+    match = re.match(r"([0-9]+)\.([0-9]+)\.x$", base_branch)
+    return bool(match) and (int(match.group(1)), int(match.group(2))) >= (3, 30)
 
 
 class Jenkins:
@@ -121,6 +134,7 @@ class Jenkins:
                 params["BASE_BRANCH"] = "{}.x".format(branch)
             else:
                 params["BASE_BRANCH"] = str(branch)
+            params["BUILD_IN_CONTAINER"] = builds_in_container(params["BASE_BRANCH"])
             if exotics:
                 description += " - WITH EXOTICS"
             if no_tests:
@@ -141,6 +155,8 @@ class Jenkins:
             params["CONFIGURATIONS_FILTER"] = (
                 'label == "PACKAGES_HUB_x86_64_linux_redhat_9"'
             )
+            # The same for build-in-container, a regex matching whole labels
+            params["CONTAINER_LABEL_FILTER"] = "PACKAGES_HUB_x86_64_linux_redhat_9"
             params["NO_TESTS"] = True
             params["NO_ACCEPTANCE_TESTS"] = True
             params["NO_DEPLOYMENT_TESTS"] = True
