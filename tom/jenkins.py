@@ -5,7 +5,6 @@ import tom.network as network
 from tom.utils import pretty
 import os
 from typing import Dict
-import re
 
 
 def builds_in_container(base_branch):
@@ -16,8 +15,12 @@ def builds_in_container(base_branch):
     """
     if base_branch == "master":
         return True
-    match = re.match(r"([0-9]+)\.([0-9]+)\.x$", base_branch)
-    return bool(match) and (int(match.group(1)), int(match.group(2))) >= (3, 30)
+    try:
+        major, minor, _patch = base_branch.split(".")
+        major, minor = int(major), int(minor)
+    except ValueError:
+        return False  # not a series branch like 3.27.x
+    return (major, minor) >= (3, 30)
 
 
 class Jenkins:
