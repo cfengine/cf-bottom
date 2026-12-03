@@ -127,6 +127,7 @@ def test_selenium_build():
             "BASE_BRANCH": "master",
             "BUILD_IN_CONTAINER": True,
             "CONFIGURATIONS_FILTER": 'label == "PACKAGES_HUB_x86_64_linux_redhat_9"',
+            "CONTAINER_LABEL_FILTER": "PACKAGES_HUB_x86_64_linux_redhat_9",
             "NO_TESTS": True,
             "NO_ACCEPTANCE_TESTS": True,
             "NO_DEPLOYMENT_TESTS": True,

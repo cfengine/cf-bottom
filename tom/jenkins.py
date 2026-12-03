@@ -155,6 +155,8 @@ class Jenkins:
             params["CONFIGURATIONS_FILTER"] = (
                 'label == "PACKAGES_HUB_x86_64_linux_redhat_9"'
             )
+            # The same for build-in-container, a regex matching whole labels
+            params["CONTAINER_LABEL_FILTER"] = "PACKAGES_HUB_x86_64_linux_redhat_9"
             params["NO_TESTS"] = True
             params["NO_ACCEPTANCE_TESTS"] = True
             params["NO_DEPLOYMENT_TESTS"] = True
